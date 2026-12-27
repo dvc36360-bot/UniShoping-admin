@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B4141"><title>UniShoping Admin</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2B4141;--cyan:#0EB1D2;--aqua:#34E4EA;--sage:#8AB9B5;--sand:#C8C2AE;--paper:#fffefa;--bg:#f4f5f1;--ink:#243333;--muted:#738080;--line:#e2e8e4;--shadow:0 10px 28px #1d39390b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 85% 12%,#d6f2f0,transparent 35%),var(--bg)}
+.login-card{width:min(100%,420px);background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--deep)}.brand-mark{width:40px;height:40px;border-radius:13px;background:var(--deep);color:white;display:grid;place-items:center;font-weight:800}.brand span{color:var(--cyan)}
+h1,h2,h3{font-family:Fraunces,serif;letter-spacing:-.4px;margin:0 0 10px}h1{font-size:30px}h2{font-size:23px}h3{font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.55}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:11px;font-weight:800;color:var(--deep)}.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white;outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #0eb1d21a}
+.btn{border:0;background:var(--deep);color:white;border-radius:10px;padding:12px 15px;font-weight:800}.btn.primary{background:var(--cyan);color:#07373e}.btn.light{background:#e9f6f5;color:var(--deep);border:1px solid #d2e9e6}.btn.danger{background:#fff0ed;color:#a33b2f;border:1px solid #f3d4ce}.btn:disabled{opacity:.5;cursor:not-allowed}.msg{font-size:12px;line-height:1.5;margin-top:12px;color:#9b4037}
+.app{min-height:100vh}.top{height:64px;position:sticky;top:0;z-index:5;background:#fffefaed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;backdrop-filter:blur(12px)}.top-right{display:flex;align-items:center;gap:12px}.email{font-size:11px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:auto;gap:18px;padding:18px}.side{background:var(--deep);color:white;border-radius:16px;padding:14px;height:max-content;position:sticky;top:82px}.side-label{font-size:9px;letter-spacing:1.5px;color:#b6d1ce;font-weight:800;padding:9px 10px}.side button{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:0;border-radius:9px;background:transparent;color:#e5f2ef;text-align:left;font-size:12px;font-weight:700}.side button.active,.side button:hover{background:#ffffff1c;color:var(--aqua)}main{min-width:0}.page-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 0 18px}.page-head p{margin:0}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}.stat span{display:block;font-size:10px;color:var(--muted);font-weight:700}.stat strong{display:block;font-size:27px;color:var(--deep);margin-top:7px}.stat small{color:var(--muted);font-size:10px}.panel{margin-bottom:14px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.panel-head h3{margin:0}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{min-width:170px;max-width:280px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:white;font-size:12px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px;font-size:11px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:9px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;background:#f7faf8}td strong{color:var(--deep)}.sub{display:block;color:var(--muted);font-size:10px;margin-top:3px}.pill{display:inline-block;border-radius:20px;padding:5px 8px;background:#e9f6f5;color:var(--deep);font-size:9px;font-weight:800}.pill.warn{background:#fff3dc;color:#875600}.pill.off{background:#ffefed;color:#a33b2f}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions .btn{padding:7px 9px;font-size:10px}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}.notice{padding:12px 14px;background:#e9f6f5;border:1px solid #d2e9e6;border-radius:10px;color:var(--deep);font-size:11px;line-height:1.5;margin-bottom:14px}
+.settings-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.settings-row .field{min-width:180px;max-width:260px;flex:1}.detail{max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}.side{position:static;display:flex;overflow:auto;gap:5px;padding:8px}.side-label{display:none}.side button{white-space:nowrap;width:auto;padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 12px}.email{max-width:120px}}
+@media(max-width:430px){.cards{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.page-head{align-items:start;flex-direction:column}.login-card{padding:20px}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login-wrap">
+ <form id="loginForm" class="login-card">
+  <div class="brand"><div class="brand-mark">U</div>Uni<span>Shoping</span> Admin</div>
+  <p class="muted" style="margin:18px 0 22px">Secure administration portal. Sign in with an authorised UniShoping account.</p>
+  <h1>Admin sign in</h1>
+  <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button id="loginBtn" class="btn primary" style="width:100%">Sign in securely</button>
+  <div id="loginMsg" class="msg" role="status"></div>
+ </form>
+</section>
+<section id="appView" class="app hidden">
+ <header class="top"><div class="brand"><div class="brand-mark">U</div>Uni<span>Shoping</span> Admin</div><div class="top-right"><span id="adminEmail" class="email"></span><button id="logout" class="btn light">Log out</button></div></header>
+ <div class="layout">
+  <nav class="side">
+   <div class="side-label">WORKSPACE</div>
+   <button data-tab="overview" class="active">◫ Overview</button>
+   <button data-tab="businesses">▣ Businesses</button>
+   <button data-tab="users">♙ Accounts</button>
+   <button data-tab="orders">▤ Orders</button>
+   <button data-tab="reports">⚑ Reports</button>
+   <button data-tab="registrations">＋ Registrations</button>
+   <button data-tab="terms">✓ Terms accepted</button>
+   <button data-tab="settings">⚙ Settings</button>
+   <button data-tab="blocked">⊘ Email blacklist</button>
+  </nav>
+  <main>
+   <div class="page-head"><div><p class="muted" style="font-weight:800;letter-spacing:1.2px">UNISHOPING CONTROL CENTRE</p><h1 id="pageTitle">Overview</h1><p id="pageSub" class="muted">Marketplace activity at a glance.</p></div><button id="refresh" class="btn light">↻ Refresh</button></div>
+   <div id="content"><div class="empty">Loading dashboard…</div></div>
+  </main>
+ </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(Number(v||0));
+const date=v=>v?new Date(v).toLocaleString():"—";
+let currentTab="overview",cache={};
+const labels={overview:["Overview","Marketplace activity at a glance."],businesses:["Businesses","Review and manage seller storefronts."],users:["Accounts","Buyer, seller and administrator accounts."],orders:["Orders","Payment status and order history."],reports:["Reports","Review reports submitted about businesses."],registrations:["Registrations","Latest buyer and seller account registrations."],terms:["Terms accepted","Audit saved buyer and seller terms acceptance."],settings:["Settings","Platform commission and marketplace configuration."],blocked:["Email blacklist","Manage addresses blocked from registering."]};
+async function rpc(name,args={}){const r=await db.rpc(name,args);if(r.error)throw r.error;return r.data}
+function pill(v){let s=String(v||"unknown"),cl=["approved","active","paid","resolved"].includes(s)?"":(["pending","open","in_review"].includes(s)?"warn":"off");return '<span class="pill '+cl+'">'+safe(s.replaceAll("_"," "))+'</span>'}
+function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+(rows||[]).join("")+'</tbody></table></div>'}
+function noRows(msg){return '<div class="empty">'+safe(msg)+'</div>'}
+function stat(label,value,sub=""){return '<div class="stat"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong><small>'+safe(sub)+'</small></div>'}
+async function load(tab=currentTab){
+ currentTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ $("pageTitle").textContent=labels[tab][0];$("pageSub").textContent=labels[tab][1];$("content").innerHTML='<div class="empty">Loading…</div>';
+ try{
+  if(tab==="overview"){const s=await rpc("admin_dashboard_stats");cache.stats=s;$("content").innerHTML='<div class="cards">'+stat("Buyers",s.buyers)+stat("Seller businesses",s.sellers,s.active_sellers+" active")+stat("Products",s.products)+stat("Orders",s.orders,s.paid_orders+" paid")+'</div><div class="cards">'+stat("Gross paid sales",money(s.gross_sales))+stat("Open reports",s.open_reports)+stat("Platform commission",Number(s.commission_percent||0)+"%","Current setting")+stat("Marketplace status","Connected","Supabase database online")+'</div><div class="notice">Payment processing is not connected yet. Orders must not be treated as paid until a trusted payment provider callback verifies payment.</div>';return}
+  if(tab==="businesses"){const a=await rpc("admin_list_businesses");cache.businesses=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Business","Owner ID","Location","Products","Rating","Status","Action"],a.map(b=>'<tr><td><strong>'+safe(b.name)+'</strong><span class="sub">'+safe(b.phone||"No phone")+'</span></td><td>'+safe(String(b.owner_id||"").slice(0,8))+'</td><td>'+safe(b.location||"—")+'</td><td>'+safe(b.product_count)+'</td><td>★ '+safe(b.average_rating||"—")+'</td><td>'+pill(b.is_active?"active":"suspended")+'</td><td><button class="btn '+(b.is_active?"danger":"primary")+'" data-business="'+safe(b.id)+'" data-active="'+(!b.is_active)+'">'+(b.is_active?"Suspend":"Activate")+'</button></td></tr>'))+'</div>':noRows("No businesses registered yet.");return}
+  if(tab==="users"){const a=await rpc("admin_list_users");cache.users=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Account","Email","Type","Created","Last sign in"],a.map(u=>'<tr><td><strong>'+safe(u.full_name||"Unnamed user")+'</strong><span class="sub">'+safe(String(u.id).slice(0,12))+'</span></td><td>'+safe(u.email)+'</td><td>'+pill(u.is_admin?"admin":u.is_seller?"seller":"buyer")+'</td><td>'+date(u.created_at)+'</td><td>'+date(u.last_sign_in_at)+'</td></tr>'))+'</div>':noRows("No accounts found.");return}
+  if(tab==="orders"){const a=await rpc("admin_list_orders");cache.orders=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Order","Buyer","Items","Product total","Payment","Status","Date"],a.map(o=>'<tr><td><strong>'+safe(String(o.id).slice(0,8))+'</strong></td><td>'+safe(o.buyer_email||"Unknown")+'</td><td>'+safe((o.items||[]).reduce((n,i)=>n+Number(i.quantity||0),0))+'</td><td>'+money(o.product_subtotal)+'</td><td>'+pill(o.payment_status)+'</td><td>'+pill(o.status)+'</td><td>'+date(o.created_at)+'</td></tr>'))+'</div>':noRows("No orders recorded yet.");return}
+  if(tab==="reports"){const a=await rpc("admin_list_reports");cache.reports=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Business","Reporter","Reason","Details","Status","Date","Review"],a.map(r=>'<tr><td><strong>'+safe(r.business_name||"Deleted business")+'</strong></td><td>'+safe(r.reporter_email||"—")+'</td><td>'+safe(r.reason)+'</td><td>'+safe(r.details||"—")+'</td><td>'+pill(r.status)+'</td><td>'+date(r.created_at)+'</td><td><div class="actions"><button class="btn light" data-report="'+safe(r.id)+'" data-status="in_review">Review</button><button class="btn primary" data-report="'+safe(r.id)+'" data-status="resolved">Resolve</button><button class="btn danger" data-report="'+safe(r.id)+'" data-status="dismissed">Dismiss</button></div></td></tr>'))+'</div>':noRows("No business reports yet.");return}
+  if(tab==="registrations"){const a=await rpc("admin_list_registrations");cache.registrations=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Name","Email","Account type","Registered"],a.map(u=>'<tr><td><strong>'+safe(u.full_name||"Unnamed")+'</strong></td><td>'+safe(u.email)+'</td><td>'+pill(u.account_type)+'</td><td>'+date(u.created_at)+'</td></tr>'))+'</div>':noRows("No registrations found.");return}
+  if(tab==="terms"){const a=await rpc("admin_list_terms_acceptances");cache.terms=a;$("content").innerHTML=a.length?'<div class="panel">'+table(["Email","Role","Version","Accepted","Terms text"],a.map(t=>'<tr><td>'+safe(t.email||"Unknown")+'</td><td>'+pill(t.app_role)+'</td><td>'+safe(t.terms_version)+'</td><td>'+date(t.accepted_at)+'</td><td><details><summary>View terms</summary><div class="detail">'+safe(t.terms_text)+'</div></details></td></tr>'))+'</div>':noRows("No terms acceptances saved yet.");return}
+  if(tab==="settings"){const s=await rpc("admin_dashboard_stats");$("content").innerHTML='<div class="panel"><h3>Platform commission</h3><p class="muted">Percentage applied to eligible completed online product payments. The payment settlement logic is not active yet.</p><div class="settings-row"><div class="field"><label for="commission">COMMISSION PERCENT (%)</label><input id="commission" type="number" min="0" max="100" step=".01" value="'+safe(s.commission_percent)+'"></div><button id="saveCommission" class="btn primary">Save commission</button></div><p id="settingsMsg" class="muted"></p></div><div class="notice">PayFast merchant credentials must never be stored in this public admin page. Payment secrets belong in secure server-side function secrets after an adult account holder has completed the provider setup.</div>';return}
+  if(tab==="blocked"){const a=await rpc("admin_list_blocked_emails");cache.blocked=a;$("content").innerHTML='<div class="panel"><h3>Block an email address</h3><div class="settings-row"><div class="field"><label for="blockEmail">EMAIL</label><input id="blockEmail" type="email" placeholder="name@example.com"></div><div class="field"><label for="blockReason">REASON (OPTIONAL)</label><input id="blockReason" placeholder="Reason for blocking"></div><button id="addBlocked" class="btn primary">Add to blacklist</button></div><p id="blockedMsg" class="muted"></p></div>'+(a.length?'<div class="panel">'+table(["Email","Reason","Added","Action"],a.map(x=>'<tr><td><strong>'+safe(x.email)+'</strong></td><td>'+safe(x.reason||"—")+'</td><td>'+date(x.created_at)+'</td><td><button class="btn danger" data-unblock="'+safe(x.id)+'">Remove</button></td></tr>'))+'</div>':noRows("The blacklist is empty."));return}
+ }catch(e){$("content").innerHTML='<div class="notice">Could not load this section: '+safe(e.message||"Unknown error")+'</div>'}
+}
+$("loginForm").onsubmit=async e=>{e.preventDefault();if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Checking account…";const r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;if(r.error){$("loginMsg").textContent=r.error.message;return}const check=await db.rpc("admin_dashboard_stats");if(check.error){await db.auth.signOut();$("loginMsg").textContent="This account does not have UniShoping administrator access yet. Ask the project owner to authorise its account in Supabase.";return}$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.user.email||"";await load("overview")};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("refresh").onclick=()=>load(currentTab);
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>load(b.dataset.tab));
+$("content").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ try{
+  if(b.dataset.business){b.disabled=true;await rpc("admin_set_business_active",{p_business_id:b.dataset.business,p_active:b.dataset.active==="true"});await load("businesses")}
+  if(b.dataset.report){const note=prompt("Optional admin note:","");if(note===null)return;b.disabled=true;await rpc("admin_review_report",{p_report_id:b.dataset.report,p_status:b.dataset.status,p_note:note||null});await load("reports")}
+  if(b.id==="saveCommission"){b.disabled=true;await rpc("admin_set_commission",{p_percent:Number($("commission").value)});$("settingsMsg").textContent="Commission setting saved.";b.disabled=false}
+  if(b.id==="addBlocked"){const email=$("blockEmail").value.trim(),reason=$("blockReason").value.trim();if(!email){$("blockedMsg").textContent="Enter an email address.";return}b.disabled=true;await rpc("admin_add_blocked_email",{p_email:email,p_reason:reason||null});await load("blocked")}
+  if(b.dataset.unblock){if(!confirm("Remove this email from the blacklist?"))return;b.disabled=true;await rpc("admin_remove_blocked_email",{p_id:b.dataset.unblock});await load("blocked")}
+ }catch(err){alert(err.message||"Action could not be completed.");if(b)b.disabled=false}
+});
+(async()=>{if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const r=await db.auth.getSession();if(r.data.session){const c=await db.rpc("admin_dashboard_stats");if(!c.error){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.session.user.email||"";await load("overview")}else await db.auth.signOut()}})();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
