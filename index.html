@@ -66,6 +66,25 @@ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 const money=v=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(Number(v||0));
 const date=v=>v?new Date(v).toLocaleString():"—";
 let currentTab="overview",cache={};
+let adminLiveChannel=null,adminLiveTimer=null;
+function startAdminRealtime(){
+ if(adminLiveChannel)db.removeChannel(adminLiveChannel);
+ const channel=db.channel("unishoping-admin-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"businesses"},scheduleAdminRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"products"},scheduleAdminRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"orders"},scheduleAdminRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},scheduleAdminRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"marketplace_terms_acceptances"},scheduleAdminRefresh)
+  .on("postgres_changes",{event:"*",schema:"public",table:"notifications"},scheduleAdminRefresh)
+  .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Admin realtime:",status)});
+ adminLiveChannel=channel;
+}
+function scheduleAdminRefresh(){
+ clearTimeout(adminLiveTimer);
+ adminLiveTimer=setTimeout(()=>{
+  if(!$("appView").classList.contains("hidden"))load(currentTab);
+ },350);
+}
 const labels={overview:["Overview","Marketplace activity at a glance."],businesses:["Businesses","Review and manage seller storefronts."],users:["Accounts","Buyer, seller and administrator accounts."],orders:["Orders","Payment status and order history."],reports:["Reports","Review reports submitted about businesses."],registrations:["Registrations","Latest buyer and seller account registrations."],terms:["Terms accepted","Audit saved buyer and seller terms acceptance."],settings:["Settings","Platform commission and marketplace configuration."],blocked:["Email blacklist","Manage addresses blocked from registering."]};
 async function rpc(name,args={}){const r=await db.rpc(name,args);if(r.error)throw r.error;return r.data}
 function pill(v){let s=String(v||"unknown"),cl=["approved","active","paid","resolved"].includes(s)?"":(["pending","open","in_review"].includes(s)?"warn":"off");return '<span class="pill '+cl+'">'+safe(s.replaceAll("_"," "))+'</span>'}
@@ -87,7 +106,7 @@ async function load(tab=currentTab){
   if(tab==="blocked"){const a=await rpc("admin_list_blocked_emails");cache.blocked=a;$("content").innerHTML='<div class="panel"><h3>Block an email address</h3><div class="settings-row"><div class="field"><label for="blockEmail">EMAIL</label><input id="blockEmail" type="email" placeholder="name@example.com"></div><div class="field"><label for="blockReason">REASON (OPTIONAL)</label><input id="blockReason" placeholder="Reason for blocking"></div><button id="addBlocked" class="btn primary">Add to blacklist</button></div><p id="blockedMsg" class="muted"></p></div>'+(a.length?'<div class="panel">'+table(["Email","Reason","Added","Action"],a.map(x=>'<tr><td><strong>'+safe(x.email)+'</strong></td><td>'+safe(x.reason||"—")+'</td><td>'+date(x.created_at)+'</td><td><button class="btn danger" data-unblock="'+safe(x.id)+'">Remove</button></td></tr>'))+'</div>':noRows("The blacklist is empty."));return}
  }catch(e){$("content").innerHTML='<div class="notice">Could not load this section: '+safe(e.message||"Unknown error")+'</div>'}
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Checking account…";const r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;if(r.error){$("loginMsg").textContent=r.error.message;return}const check=await db.rpc("admin_dashboard_stats");if(check.error){await db.auth.signOut();$("loginMsg").textContent="This account does not have UniShoping administrator access yet. Ask the project owner to authorise its account in Supabase.";return}$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.user.email||"";await load("overview")};
+$("loginForm").onsubmit=async e=>{e.preventDefault();if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Checking account…";const r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;if(r.error){$("loginMsg").textContent=r.error.message;return}const check=await db.rpc("admin_dashboard_stats");if(check.error){await db.auth.signOut();$("loginMsg").textContent="This account does not have UniShoping administrator access yet. Ask the project owner to authorise its account in Supabase.";return}$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.user.email||"";await load("overview");startAdminRealtime()};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("refresh").onclick=()=>load(currentTab);
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>load(b.dataset.tab));
@@ -101,7 +120,7 @@ $("content").addEventListener("click",async e=>{
   if(b.dataset.unblock){if(!confirm("Remove this email from the blacklist?"))return;b.disabled=true;await rpc("admin_remove_blocked_email",{p_id:b.dataset.unblock});await load("blocked")}
  }catch(err){alert(err.message||"Action could not be completed.");if(b)b.disabled=false}
 });
-(async()=>{if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const r=await db.auth.getSession();if(r.data.session){const c=await db.rpc("admin_dashboard_stats");if(!c.error){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.session.user.email||"";await load("overview")}else await db.auth.signOut()}})();
+(async()=>{if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const r=await db.auth.getSession();if(r.data.session){const c=await db.rpc("admin_dashboard_stats");if(!c.error){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.session.user.email||"";await load("overview");startAdminRealtime()}else await db.auth.signOut()}})();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
