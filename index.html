@@ -21,7 +21,7 @@ h1,h2,h3{font-family:Fraunces,serif;letter-spacing:-.4px;margin:0 0 10px}h1{font
 .settings-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.settings-row .field{min-width:180px;max-width:260px;flex:1}.detail{max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
 @media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}.side{position:static;display:flex;overflow:auto;gap:5px;padding:8px}.side-label{display:none}.side button{white-space:nowrap;width:auto;padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 12px}.email{max-width:120px}}
 @media(max-width:430px){.cards{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.page-head{align-items:start;flex-direction:column}.login-card{padding:20px}}
-</style>
+.auth-divider{display:flex;align-items:center;gap:10px;color:#77786f;font-size:9px;font-weight:800;letter-spacing:1px;margin:14px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#ddd8cc;flex:1}</style>
 </head>
 <body>
 <section id="loginView" class="login-wrap">
@@ -32,6 +32,8 @@ h1,h2,h3{font-family:Fraunces,serif;letter-spacing:-.4px;margin:0 0 10px}h1{font
   <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="username" required></div>
   <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
   <button id="loginBtn" class="btn primary" style="width:100%">Sign in securely</button>
+  <div class="auth-divider"><span>OR</span></div>
+  <button id="googleAdminBtn" type="button" class="btn light" style="width:100%">Continue with Google</button>
   <div id="loginMsg" class="msg" role="status"></div>
  </form>
 </section>
@@ -106,6 +108,7 @@ async function load(tab=currentTab){
   if(tab==="blocked"){const a=await rpc("admin_list_blocked_emails");cache.blocked=a;$("content").innerHTML='<div class="panel"><h3>Block an email address</h3><div class="settings-row"><div class="field"><label for="blockEmail">EMAIL</label><input id="blockEmail" type="email" placeholder="name@example.com"></div><div class="field"><label for="blockReason">REASON (OPTIONAL)</label><input id="blockReason" placeholder="Reason for blocking"></div><button id="addBlocked" class="btn primary">Add to blacklist</button></div><p id="blockedMsg" class="muted"></p></div>'+(a.length?'<div class="panel">'+table(["Email","Reason","Added","Action"],a.map(x=>'<tr><td><strong>'+safe(x.email)+'</strong></td><td>'+safe(x.reason||"—")+'</td><td>'+date(x.created_at)+'</td><td><button class="btn danger" data-unblock="'+safe(x.id)+'">Remove</button></td></tr>'))+'</div>':noRows("The blacklist is empty."));return}
  }catch(e){$("content").innerHTML='<div class="notice">Could not load this section: '+safe(e.message||"Unknown error")+'</div>'}
 }
+$("googleAdminBtn").onclick=async()=>{if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const b=$("googleAdminBtn");b.disabled=true;$("loginMsg").textContent="Connecting to Google…";const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://dvc36360-bot.github.io/UniShoping-admin/"}});if(error){b.disabled=false;$("loginMsg").textContent=error.message}};
 $("loginForm").onsubmit=async e=>{e.preventDefault();if(!db){$("loginMsg").textContent="Supabase connection could not load.";return}const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Checking account…";const r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});b.disabled=false;if(r.error){$("loginMsg").textContent=r.error.message;return}const check=await db.rpc("admin_dashboard_stats");if(check.error){await db.auth.signOut();$("loginMsg").textContent="This account does not have UniShoping administrator access yet. Ask the project owner to authorise its account in Supabase.";return}$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("adminEmail").textContent=r.data.user.email||"";await load("overview");startAdminRealtime()};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("refresh").onclick=()=>load(currentTab);
